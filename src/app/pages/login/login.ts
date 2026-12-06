@@ -33,7 +33,7 @@ export class Login {
     const { email, password } = this.form.getRawValue();
     try {
       await this.auth.login(email, password);
-      await this.router.navigateByUrl('/dashboard');
+      await this.router.navigateByUrl('/expenses');
     } catch (e) {
       this.error.set(this.auth.errorMessage(e));
     } finally {

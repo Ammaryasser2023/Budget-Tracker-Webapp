@@ -1,0 +1,115 @@
+<div class="expenses-page">
+  <nav class="sidebar">
+    <h2>Budget Tracker</h2>
+    @for (link of links; track link.path) {
+      <a [routerLink]="link.path" [ngClass]="{ active: link.path === '/expenses' }">{{ link.label }}</a>
+    }
+    <button type="button" class="logout" (click)="onLogout()">Log out</button>
+  </nav>
+
+  <main class="content">
+    <h1 class="page-title">Expenses</h1>
+
+    <!-- Add / Edit form -->
+    <section class="card">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="expense-form">
+        <div class="field">
+          <label for="description">Description</label>
+          <input id="description" type="text" formControlName="description" [class.invalid]="isInvalid('description')" />
+          @if (isInvalid('description')) {
+            <small class="error">Enter a description (at least 2 characters).</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="amount">Amount (EGP)</label>
+          <input id="amount" type="number" formControlName="amount" [class.invalid]="isInvalid('amount')" />
+          @if (isInvalid('amount')) {
+            <small class="error">Enter an amount greater than 0.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category" formControlName="category">
+            @for (category of categories; track category) {
+              <option [value]="category">{{ category }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="date">Date</label>
+          <input id="date" type="date" formControlName="date" [class.invalid]="isInvalid('date')" />
+          @if (isInvalid('date')) {
+            <small class="error">Choose a date.</small>
+          }
+        </div>
+
+        <label class="check">
+          <input type="checkbox" formControlName="recurring" /> Recurring
+        </label>
+
+        <div class="buttons">
+          <button type="submit" class="primary" [disabled]="!form.valid">
+            {{ editingId ? 'Save changes' : 'Add expense' }}
+          </button>
+          @if (editingId) {
+            <button type="button" (click)="onCancel()">Cancel</button>
+          }
+        </div>
+      </form>
+
+      @if (errorMessage$ | async) {
+        <p class="error">{{ errorMessage$ | async }}</p>
+      }
+    </section>
+
+    <!-- Expenses table -->
+    <section class="card">
+      <div class="filter">
+        <label for="filter">Filter by category</label>
+        <select id="filter" [(ngModel)]="selectedCategory">
+          <option value="All">All categories</option>
+          @for (category of categories; track category) {
+            <option [value]="category">{{ category }}</option>
+          }
+        </select>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th>Recurring</th>
+            <th>Amount</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (expense of filterByCategory(expenses$ | async); track expense.id) {
+            <tr>
+              <td>{{ expense.date | date: 'dd MMM' }}</td>
+              <td>{{ expense.description }}</td>
+              <td>{{ expense.category }}</td>
+              <td [ngClass]="{ monthly: expense.recurring }">{{ expense.recurring ? 'Monthly' : 'No' }}</td>
+              <td>EGP {{ expense.amount | number: '1.0-2' }}</td>
+              <td>
+                <div class="actions">
+                  <button type="button" (click)="onEdit(expense)">Edit</button>
+                  <button type="button" class="delete" (click)="onDelete(expense)">Delete</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      @if (filterByCategory(expenses$ | async).length === 0) {
+        <p class="empty">No expenses to show.</p>
+      }
+    </section>
+  </main>
+</div>
