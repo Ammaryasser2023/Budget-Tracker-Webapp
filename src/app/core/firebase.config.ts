@@ -5,6 +5,7 @@ import { getAuth } from 'firebase/auth';
 export const firebaseConfig = {
   apiKey: "AIzaSyDSx_OTFVSkXlGA40hxln7N7CRNL-wF4Yc",
   authDomain: "budget-tracker-d8126.firebaseapp.com",
+  databaseURL: "https://budget-tracker-d8126-default-rtdb.firebaseio.com/",
   projectId: "budget-tracker-d8126",
   storageBucket: "budget-tracker-d8126.firebasestorage.app",
   messagingSenderId: "140446596941",
@@ -14,3 +15,4 @@ export const firebaseConfig = {
 
 export const firebaseApp = initializeApp(firebaseConfig);
 export const firebaseAuth = getAuth(firebaseApp);
+export const databaseURL = firebaseConfig.databaseURL;
