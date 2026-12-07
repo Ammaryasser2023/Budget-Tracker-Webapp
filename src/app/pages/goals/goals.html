@@ -1,0 +1,100 @@
+<div class="expenses-page">
+  <nav class="sidebar">
+    <h2>Budget Tracker</h2>
+    @for (link of links; track link.path) {
+      <a [routerLink]="link.path" [ngClass]="{ active: link.path === '/goals' }">{{ link.label }}</a>
+    }
+    <button type="button" class="logout" (click)="onLogout()">Log out</button>
+  </nav>
+
+  <main class="content">
+    <h1 class="page-title">Financial goals</h1>
+
+    <!-- Add / Edit form -->
+    <section class="card">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="expense-form">
+        <div class="field">
+          <label for="name">Goal name</label>
+          <input id="name" type="text" formControlName="name" [class.invalid]="isInvalid('name')" />
+          @if (isInvalid('name')) {
+            <small class="error">Enter a goal name (at least 2 characters).</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="target">Target (EGP)</label>
+          <input id="target" type="number" formControlName="target" [class.invalid]="isInvalid('target')" />
+          @if (isInvalid('target')) {
+            <small class="error">Enter a target greater than 0.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="deadline">Deadline</label>
+          <input id="deadline" type="date" formControlName="deadline" [class.invalid]="isInvalid('deadline')" />
+          @if (isInvalid('deadline')) {
+            <small class="error">Choose a deadline.</small>
+          }
+        </div>
+
+        <div class="buttons">
+          <button type="submit" class="primary" [disabled]="!form.valid">
+            {{ editingGoal ? 'Save changes' : 'Add goal' }}
+          </button>
+          @if (editingGoal) {
+            <button type="button" (click)="onCancel()">Cancel</button>
+          }
+        </div>
+      </form>
+
+      @if (errorMessage$ | async) {
+        <p class="error">{{ errorMessage$ | async }}</p>
+      }
+    </section>
+
+    <!-- Goal cards -->
+    <div class="goals-grid">
+      @for (goal of goals$ | async; track goal.id) {
+        <section class="card goal-card" [class.done]="isDone(goal)">
+          <h3>
+            {{ goal.name }}
+            @if (isDone(goal)) {
+              <span class="badge-done">Done ✓</span>
+            }
+          </h3>
+          <p class="goal-amount">EGP {{ goal.saved | number: '1.0-2' }} of {{ goal.target | number: '1.0-2' }} ({{ percent(goal) }}%)</p>
+          <div class="progress">
+            <div class="bar" [class.done]="isDone(goal)" [style.width.%]="percent(goal)"></div>
+          </div>
+          <p class="goal-deadline">Deadline: {{ goal.deadline | date: 'dd MMM yyyy' }}</p>
+
+          @if (addingId === goal.id && !isDone(goal)) {
+            <div class="add-money">
+              <input type="number" min="1" [attr.max]="remaining(goal)" placeholder="Amount (EGP)" [formControl]="moneyControl"
+                [class.invalid]="moneyControl.invalid && (moneyControl.touched || moneyControl.dirty)" />
+              <button type="button" class="primary" (click)="confirmAddMoney(goal)">Add</button>
+              <button type="button" (click)="cancelAddMoney()">Cancel</button>
+            </div>
+            @if (moneyControl.errors?.['max']) {
+              <small class="error">You can add at most EGP {{ remaining(goal) | number: '1.0-2' }}.</small>
+            } @else if (moneyControl.errors?.['min'] || (moneyControl.touched && moneyControl.errors?.['required'])) {
+              <small class="error">Enter an amount greater than 0.</small>
+            }
+          } @else {
+            <div class="actions">
+              @if (!isDone(goal)) {
+                <button type="button" class="add-btn" (click)="openAddMoney(goal)">+ Add money</button>
+              }
+              <button type="button" class="edit-btn" (click)="onEdit(goal)">Edit</button>
+              <button type="button" class="delete" (click)="onDelete(goal)">Delete</button>
+            </div>
+          }
+        </section>
+      }
+    </div>
+
+    @if ((goals$ | async)?.length === 0) {
+      <p class="empty">No goals to show.</p>
+    }
+  </main>
+</div>
