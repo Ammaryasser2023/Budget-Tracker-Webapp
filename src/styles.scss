@@ -40,3 +40,21 @@ body { margin: 0; font-family: Roboto, Arial, sans-serif; background: #f3f6f6; }
 .expenses-page .actions { display: flex; gap: 8px; }
 .expenses-page .delete { color: #b42318; }
 .expenses-page .empty { color: #5b6b6b; text-align: center; margin: 16px 0 0; }
+/* Goals page */
+.expenses-page .goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.expenses-page .goal-card { margin-bottom: 0; }
+.expenses-page .goal-card h3 { margin: 0 0 8px; font-size: 22px; color: #12262b; }
+.expenses-page .goal-amount { margin: 0 0 8px; color: #12262b; }
+.expenses-page .goal-deadline { margin: 8px 0 12px; color: #5b6b6b; font-size: 14px; }
+.expenses-page .progress { height: 8px; background: #e6ecec; border-radius: 999px; overflow: hidden; }
+.expenses-page .progress .bar { height: 100%; background: #0b6e6a; border-radius: 999px; }
+.expenses-page .add-money { display: flex; flex-wrap: wrap; gap: 8px; }
+.expenses-page .add-money input { flex: 1 1 100px; min-width: 0; }
+.expenses-page .goal-card .actions { flex-wrap: wrap; }
+.expenses-page .goal-card button { white-space: nowrap; padding: 0 14px; }
+.expenses-page .goal-card .add-btn { background: #e3f4ef; color: #0b6e6a; border-color: #9fd3c9; font-weight: 600; }
+.expenses-page .goal-card .edit-btn { background: #eef3fb; color: #2a4d8f; border-color: #c5d3ec; }
+.expenses-page .goal-card .delete { background: #fdf0ee; color: #b42318; border-color: #f0b9b2; }
+.expenses-page .goal-card.done { border-color: #9fd3c9; background: #f6fbf9; }
+.expenses-page .progress .bar.done { background: #2e9e5b; }
+.expenses-page .badge-done { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: #dcefed; color: #0b6e6a; font-size: 13px; font-weight: 600; vertical-align: middle; }
