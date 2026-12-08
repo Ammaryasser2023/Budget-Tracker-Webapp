@@ -1,0 +1,106 @@
+<div class="expenses-page">
+  <nav class="sidebar">
+    <h2>Budget Tracker</h2>
+    @for (link of links; track link.path) {
+      <a [routerLink]="link.path" [ngClass]="{ active: link.path === '/reports' }">{{ link.label }}</a>
+    }
+    <button type="button" class="logout" (click)="onLogout()">Log out</button>
+  </nav>
+
+  <main class="content">
+    <h1 class="page-title">Reports</h1>
+
+    <!-- Date range -->
+    <form [formGroup]="form" (ngSubmit)="onGenerate()" class="report-form">
+      <div class="field">
+        <label for="from">From</label>
+        <input id="from" type="month" formControlName="from" [class.invalid]="isInvalid('from')" />
+      </div>
+
+      <div class="field">
+        <label for="to">To</label>
+        <input id="to" type="month" formControlName="to" [class.invalid]="isInvalid('to')" />
+      </div>
+
+      <button type="submit" class="primary">Generate report</button>
+    </form>
+
+    @if (message) {
+      <p class="error report-error">{{ message }}</p>
+    }
+
+    <!-- Income vs. expenses and savings progress -->
+    <section class="card">
+      <h3 class="report-title">Income vs. expenses and savings progress</h3>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th>Income</th>
+            <th>Expenses</th>
+            <th>Saved</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of monthRows(); track row.month) {
+            <tr>
+              <td>{{ row.month + '-01' | date: 'MMMM' }}</td>
+              <td>{{ row.income | number: '1.0-2' }}</td>
+              <td>{{ row.expenses | number: '1.0-2' }}</td>
+              <td [ngClass]="{ 'over-text': row.saved < 0 }">{{ row.saved | number: '1.0-2' }}</td>
+            </tr>
+          }
+          <tr class="total-row">
+            <td>Total (EGP)</td>
+            <td>{{ totalIncome() | number: '1.0-2' }}</td>
+            <td>{{ totalExpenses() | number: '1.0-2' }}</td>
+            <td [ngClass]="{ 'over-text': totalSaved() < 0 }">{{ totalSaved() | number: '1.0-2' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Budget variance (last month of the range) -->
+    <section class="card">
+      <h3 class="report-title">Budget variance, {{ toMonth + '-01' | date: 'MMMM' }}</h3>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Budget</th>
+            <th>Actual</th>
+            <th>Variance</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of varianceRows(); track row.category) {
+            <tr>
+              <td>{{ row.category }}</td>
+              <td>{{ row.budget | number: '1.0-2' }}</td>
+              <td>{{ row.actual | number: '1.0-2' }}</td>
+              <td [ngClass]="{ 'over-text': row.status === 'over' }">
+                @switch (row.status) {
+                  @case ('over') {
+                    {{ row.difference | number: '1.0-2' }} over
+                  }
+                  @case ('under') {
+                    {{ row.difference | number: '1.0-2' }} under
+                  }
+                  @default {
+                    0
+                  }
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      @if (varianceRows().length === 0) {
+        <p class="empty">No budget limits for this month.</p>
+      }
+    </section>
+  </main>
+</div>
