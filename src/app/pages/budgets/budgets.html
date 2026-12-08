@@ -1,0 +1,105 @@
+<div class="expenses-page">
+  <nav class="sidebar">
+    <h2>Budget Tracker</h2>
+    @for (link of links; track link.path) {
+      <a [routerLink]="link.path" [ngClass]="{ active: link.path === '/budgets' }">{{ link.label }}</a>
+    }
+    <button type="button" class="logout" (click)="onLogout()">Log out</button>
+  </nav>
+
+  <main class="content">
+    <h1 class="page-title">Monthly budget: {{ selectedMonth + '-01' | date: 'MMMM yyyy' }}</h1>
+
+    <!-- Set / Edit limit form -->
+    <section class="card">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="expense-form">
+        <div class="field">
+          <label for="month">Month</label>
+          <input id="month" type="month" formControlName="month" (change)="onMonthChange()" [class.invalid]="isInvalid('month')" />
+          @if (isInvalid('month')) {
+            <small class="error">Choose a month.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category" formControlName="category">
+            @for (category of categories; track category) {
+              <option [value]="category">{{ category }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="limit">Limit (EGP)</label>
+          <input id="limit" type="number" formControlName="limit" [class.invalid]="isInvalid('limit')" />
+          @if (isInvalid('limit')) {
+            <small class="error">Enter a limit greater than 0.</small>
+          }
+        </div>
+
+        <div class="buttons">
+          <button type="submit" class="primary" [disabled]="!form.valid">
+            {{ editingBudget ? 'Save changes' : 'Set limit' }}
+          </button>
+          @if (editingBudget) {
+            <button type="button" (click)="onCancel()">Cancel</button>
+          }
+        </div>
+      </form>
+
+      @if (errorMessage$ | async) {
+        <p class="error">{{ errorMessage$ | async }}</p>
+      }
+    </section>
+
+    @if (monthBudgets().length > 0) {
+      <!-- Total of the month -->
+      <section class="card">
+        <p class="budget-total">
+          Spent <strong>EGP {{ totalSpent() | number: '1.0-2' }}</strong> of
+          <strong>EGP {{ totalLimit() | number: '1.0-2' }}</strong>
+        </p>
+        <div class="progress">
+          <div class="bar" [ngClass]="{ over: totalSpent() > totalLimit() }"
+            [ngStyle]="{ width: percent(totalSpent(), totalLimit()) + '%' }"></div>
+        </div>
+      </section>
+
+      <!-- One card per category -->
+      <div class="goals-grid">
+        @for (budget of monthBudgets(); track budget.id) {
+          <section class="card budget-card" [ngClass]="status(budget)">
+            <h3>{{ budget.category }}</h3>
+            <p class="goal-amount">
+              EGP {{ spent(budget.category) | number: '1.0-2' }} of {{ budget.limit | number: '1.0-2' }}
+            </p>
+            <div class="progress">
+              <div class="bar" [ngClass]="status(budget)"
+                [ngStyle]="{ width: percent(spent(budget.category), budget.limit) + '%' }"></div>
+            </div>
+
+            @switch (status(budget)) {
+              @case ('over') {
+                <p class="budget-status">Over by EGP {{ difference(budget) | number: '1.0-2' }}</p>
+              }
+              @case ('reached') {
+                <p class="budget-status">Limit reached</p>
+              }
+              @default {
+                <p class="budget-status">EGP {{ difference(budget) | number: '1.0-2' }} left</p>
+              }
+            }
+
+            <div class="actions">
+              <button type="button" class="edit-btn" (click)="onEdit(budget)">Edit</button>
+              <button type="button" class="delete" (click)="onDelete(budget)">Delete</button>
+            </div>
+          </section>
+        }
+      </div>
+    } @else {
+      <p class="empty">No budget limits for this month yet.</p>
+    }
+  </main>
+</div>
