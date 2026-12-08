@@ -24,7 +24,7 @@ body { margin: 0; font-family: Roboto, Arial, sans-serif; background: #f3f6f6; }
 .expenses-page .expense-form { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
 .expenses-page .field { display: flex; flex-direction: column; gap: 4px; }
 .expenses-page .field:first-child { flex: 1 1 220px; }
-.expenses-page input[type='text'], .expenses-page input[type='number'], .expenses-page input[type='date'], .expenses-page select { height: 40px; padding: 0 12px; border: 1px solid #c9d3d3; border-radius: 8px; font: inherit; background: #fff; }
+.expenses-page input[type='text'], .expenses-page input[type='number'], .expenses-page input[type='date'], .expenses-page input[type='month'], .expenses-page select { height: 40px; padding: 0 12px; border: 1px solid #c9d3d3; border-radius: 8px; font: inherit; background: #fff; }
 .expenses-page input.invalid { border: 2px solid #b42318; }
 .expenses-page small.error { font-size: 13px; }
 .expenses-page .check { display: flex; align-items: center; gap: 6px; height: 40px; margin-top: 22px; }
