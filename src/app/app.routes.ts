@@ -6,6 +6,7 @@ import { Register } from './pages/register/register';
 import { Expenses } from './pages/expenses/expenses';
 import { IncomePage } from './pages/income/income';
 import { GoalsPage } from './pages/goals/goals';
+import { BudgetsPage } from './pages/budgets/budgets';
 
 export const routes: Routes = [
   { path: 'login', component: Login, canActivate: [guestGuard] },
@@ -14,6 +15,7 @@ export const routes: Routes = [
   { path: 'expenses', component: Expenses, canActivate: [authGuard] },
   { path: 'income', component: IncomePage, canActivate: [authGuard] },
   { path: 'goals', component: GoalsPage, canActivate: [authGuard] },
+  { path: 'budgets', component: BudgetsPage, canActivate: [authGuard] },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: '**', redirectTo: 'login' },
 ];
