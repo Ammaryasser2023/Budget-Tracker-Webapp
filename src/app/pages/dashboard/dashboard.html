@@ -1,0 +1,155 @@
+<div class="expenses-page">
+  <nav class="sidebar">
+    <h2>Budget Tracker</h2>
+    @for (link of links; track link.path) {
+      <a [routerLink]="link.path" [ngClass]="{ active: link.path === '/dashboard' }">{{ link.label }}</a>
+    }
+    <button type="button" class="logout" (click)="onLogout()">Log out</button>
+  </nav>
+
+  <main class="content">
+    <div class="dash-header">
+      <div>
+        <h1 class="page-title">Welcome {{ userName }}</h1>
+        <p>{{ selectedMonth + '-01' | date: 'MMMM yyyy' }}</p>
+      </div>
+      <input type="month" aria-label="Month" [(ngModel)]="selectedMonth" (change)="updateDashboard()" />
+    </div>
+
+    @if (budgetError$ | async; as message) {
+      <p class="error">{{ message }}</p>
+    }
+    @if (expenseError$ | async; as message) {
+      <p class="error">{{ message }}</p>
+    }
+    @if (incomeError$ | async; as message) {
+      <p class="error">{{ message }}</p>
+    }
+    @if (goalError$ | async; as message) {
+      <p class="error">{{ message }}</p>
+    }
+
+    <!-- Summary -->
+    <div class="stats">
+      <section class="card">
+        <p>Income</p>
+        <strong class="income">EGP {{ totalIncome | number: '1.0-2' }}</strong>
+      </section>
+      <section class="card">
+        <p>Expenses</p>
+        <strong class="expense">EGP {{ totalExpenses | number: '1.0-2' }}</strong>
+      </section>
+      <section class="card">
+        <p>Balance</p>
+        <strong [ngClass]="{ expense: totalIncome < totalExpenses }">EGP {{ totalIncome - totalExpenses | number: '1.0-2' }}</strong>
+      </section>
+      <section class="card">
+        <p>Saved in goals</p>
+        <strong>EGP {{ totalSaved | number: '1.0-2' }}</strong>
+      </section>
+    </div>
+
+    <div class="panels">
+      <!-- Budgets -->
+      <section class="card">
+        <div class="panel-title">
+          <h3>Budgets</h3>
+          <a routerLink="/budgets">View all</a>
+        </div>
+        @for (row of budgetRows; track row.category) {
+          <div class="item">
+            <div class="line">
+              <span>{{ row.category }}</span>
+              <span>{{ row.spent | number: '1.0-2' }} / {{ row.limit | number: '1.0-2' }}</span>
+            </div>
+            <div class="progress">
+              <div class="bar" [ngClass]="row.status" [ngStyle]="{ width: percent(row.spent, row.limit) + '%' }"></div>
+            </div>
+          </div>
+        } @empty {
+          <p class="empty">No budget limits for this month yet.</p>
+        }
+      </section>
+
+      <!-- Income vs expenses chart -->
+      <section class="card">
+        <div class="panel-title">
+          <h3>Income vs expenses</h3>
+          <small><span class="dot income-bg"></span> Income <span class="dot expense-bg"></span> Expenses</small>
+        </div>
+        <div class="chart">
+          @for (m of trend; track m.month) {
+            <div class="month">
+              <div class="columns">
+                <div class="column income-bg" [ngStyle]="{ height: percent(m.income, trendMax) + '%' }"
+                  [title]="'Income: EGP ' + (m.income | number: '1.0-2')"></div>
+                <div class="column expense-bg" [ngStyle]="{ height: percent(m.expense, trendMax) + '%' }"
+                  [title]="'Expenses: EGP ' + (m.expense | number: '1.0-2')"></div>
+              </div>
+              <small>{{ m.month + '-01' | date: 'MMM' }}</small>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Spending by category chart -->
+      <section class="card">
+        <div class="panel-title">
+          <h3>Spending by category</h3>
+          <a routerLink="/expenses">View all</a>
+        </div>
+        @if (categoryTotals.length > 0) {
+          <div class="donut-wrap">
+            <div class="donut" [ngStyle]="{ background: donut }"></div>
+            <div class="legend">
+              @for (s of categoryTotals; track s.category) {
+                <div class="line">
+                  <span><span class="dot" [ngStyle]="{ background: s.color }"></span> {{ s.category }}</span>
+                  <span>EGP {{ s.total | number: '1.0-2' }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        } @else {
+          <p class="empty">No expenses for this month yet.</p>
+        }
+      </section>
+
+      <!-- Goals -->
+      <section class="card">
+        <div class="panel-title">
+          <h3>Goals</h3>
+          <a routerLink="/goals">View all</a>
+        </div>
+        @for (goal of goals; track goal.id) {
+          <div class="item">
+            <div class="line">
+              <span>{{ goal.name }}</span>
+              <span>{{ percent(goal.saved, goal.target) }}%</span>
+            </div>
+            <div class="progress">
+              <div class="bar" [ngStyle]="{ width: percent(goal.saved, goal.target) + '%' }"></div>
+            </div>
+          </div>
+        } @empty {
+          <p class="empty">No goals yet.</p>
+        }
+      </section>
+
+      <!-- Recent transactions -->
+      <section class="card">
+        <div class="panel-title">
+          <h3>Recent transactions</h3>
+        </div>
+        @for (t of recent; track $index) {
+          <div class="item line">
+            <span>{{ t.title }} <small>{{ t.date | date: 'd MMM' }}</small></span>
+            <span [ngClass]="t.type">{{ t.type === 'income' ? '+' : '-' }} EGP {{ t.amount | number: '1.0-2' }}</span>
+          </div>
+        } @empty {
+          <p class="empty">No transactions for this month yet.</p>
+        }
+      </section>
+    </div>
+  </main>
+</div>
